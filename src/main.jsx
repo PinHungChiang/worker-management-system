@@ -177,6 +177,11 @@ function Directory({ session, user, setNotice }) {
     [busy, setBusy] = useState(false),
     [revision, setRevision] = useState(0);
   const [failed, setFailed] = useState(false);
+  // Bring the profile into view even below a full page of mobile cards.
+  const panel = React.useRef(null);
+  useEffect(() => {
+    panel.current?.focus();
+  }, [selected, editing]);
   const hr = user.role === "hr";
   useEffect(() => {
     let cancelled = false;
@@ -276,6 +281,7 @@ function Directory({ session, user, setNotice }) {
         {hr && (
           <button
             className="primary"
+            disabled={busy}
             onClick={() => {
               setSelected(null);
               setEditing(true);
@@ -406,7 +412,12 @@ function Directory({ session, user, setNotice }) {
         </div>
       </section>
       {(selected || editing) && (
-        <section className="panel mt-5 space-y-4">
+        <section
+          ref={panel}
+          tabIndex={-1}
+          aria-label="Worker profile"
+          className="panel mt-5 space-y-4 [overflow-wrap:anywhere]"
+        >
           <h2 className="text-xl font-bold">
             {editing
               ? selected
@@ -429,7 +440,11 @@ function Directory({ session, user, setNotice }) {
             <>
               <dl className="grid gap-3 sm:grid-cols-2">
                 {Object.entries(selected)
-                  .filter(([k]) => k !== "id")
+                  .filter(([k]) =>
+                    hr
+                      ? k !== "id"
+                      : ["full_name", "job_title", "work_email"].includes(k),
+                  )
                   .map(([k, v]) => (
                     <div key={k}>
                       <dt className="text-xs uppercase text-slate-500">

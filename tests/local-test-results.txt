@@ -2,25 +2,25 @@
 > worker-management-system@1.0.0 test
 > node --test tests/*.test.mjs
 
-✔ health (30.599272ms)
-✔ anonymous denied (3.246309ms)
-✔ pending registration denied (2.39663ms)
-✔ manager list omits confidential pay and phone (2.722814ms)
-✔ manager detail omits confidential fields (2.238048ms)
-✔ manager cannot create (7.478009ms)
-✔ manager cannot update (2.340284ms)
-✔ manager cannot deactivate (1.678086ms)
-✔ HR creates worker (3.786779ms)
-✔ HR updates worker (2.312207ms)
-✔ HR deactivates via DELETE without deleting profile (1.432842ms)
-✔ HR deactivates via PATCH (2.331909ms)
-✔ rejects invalid email (1.445058ms)
-✔ rejects negative pay (1.566475ms)
-✔ rejects missing name (3.727779ms)
-✔ rejects invalid pagination (1.202913ms)
-✔ 20 simultaneous HTTP requests (25.908182ms)
+✔ health (38.940187ms)
+✔ anonymous denied (5.117363ms)
+✔ pending registration denied (3.179161ms)
+✔ manager list omits confidential pay and phone (3.527528ms)
+✔ manager detail omits confidential fields (3.172819ms)
+✔ manager cannot create (7.218805ms)
+✔ manager cannot update (2.858306ms)
+✔ manager cannot deactivate (2.284313ms)
+✔ HR creates worker (5.024858ms)
+✔ HR updates worker (2.68544ms)
+✔ HR deactivates via DELETE without deleting profile (1.803366ms)
+✔ HR deactivates via PATCH (2.581016ms)
+✔ rejects invalid email (1.593256ms)
+✔ rejects negative pay (1.698363ms)
+✔ rejects missing name (4.185417ms)
+✔ rejects invalid pagination (1.292224ms)
+✔ 20 simultaneous HTTP requests (21.594802ms)
 Local PostgreSQL policies PASS
-✔ tests/roles.test.mjs (2460.223188ms)
+✔ tests/roles.test.mjs (3430.697193ms)
 ℹ tests 18
 ℹ suites 0
 ℹ pass 18
@@ -28,4 +28,4 @@ Local PostgreSQL policies PASS
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2472.531548
+ℹ duration_ms 3446.116065
