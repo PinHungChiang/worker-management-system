@@ -26,9 +26,24 @@ const add = (team, n) =>
   );
 const rows = async (table) => (await db.query("select * from " + table)).rows;
 await login(1);
-await add("Sales", 1);
+const firstId = (await add("Sales", 1)).rows[0].wms_save_worker;
 await add("Other", 2);
 await add("Sales", 3);
+const edit = (email, pay) => db.query(
+  "select wms_save_worker($1,'Test','Team Lead',$2,'Sales','4035550123',$3)",
+  [firstId, email, pay],
+);
+await edit("1@EXAMPLE.ORG", 31.75);
+await assert.rejects(add("Sales", 1), { code: "23505" });
+await assert.rejects(edit("2@EXAMPLE.ORG", 40), { code: "23505" });
+const stored = await db.query(
+  `select work_email, job_title, hourly_pay::text as pay
+   from wms_workers join wms_private on worker_id = id where id = $1`,
+  [firstId],
+);
+assert.deepEqual(stored.rows, [
+  { work_email: "1@example.org", job_title: "Team Lead", pay: "31.75" },
+]);
 await db.exec(
   "update wms_workers set active=false where work_email='3@example.org'",
 );

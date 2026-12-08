@@ -108,6 +108,7 @@ function Auth({ notice, setNotice }) {
   );
 }
 function WorkerForm({ worker, onSave, onCancel, busy }) {
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     ...empty,
     ...worker,
@@ -123,9 +124,14 @@ function WorkerForm({ worker, onSave, onCancel, busy }) {
   return (
     <form
       className="space-y-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        onSave(form);
+        setError("");
+        try {
+          await onSave(form);
+        } catch (err) {
+          setError(err.message);
+        }
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -136,6 +142,7 @@ function WorkerForm({ worker, onSave, onCancel, busy }) {
               className="field mt-1"
               type={type}
               value={form[k] ?? ""}
+              disabled={busy}
               required={k !== "phone"}
               min={type === "number" ? 0 : undefined}
               max={type === "number" ? 10000 : undefined}
@@ -150,11 +157,12 @@ function WorkerForm({ worker, onSave, onCancel, busy }) {
           </label>
         ))}
       </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
         <button className="primary" disabled={busy}>
           Save worker
         </button>
-        <button className="secondary" type="button" onClick={onCancel}>
+        <button className="secondary" type="button" disabled={busy} onClick={onCancel}>
           Cancel
         </button>
       </div>
@@ -222,6 +230,7 @@ function Directory({ session, user, setNotice }) {
   }
   async function save(form) {
     setBusy(true);
+    setNotice("");
     try {
       await api(
         session,
@@ -235,8 +244,6 @@ function Directory({ session, user, setNotice }) {
       setSelected(null);
       setEditing(false);
       setRevision((r) => r + 1);
-    } catch (e) {
-      setNotice(e.message);
     } finally {
       setBusy(false);
     }

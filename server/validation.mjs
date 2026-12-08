@@ -27,14 +27,12 @@ export function validateWorker(input) {
     String(input.hourly_pay).trim() === ""
   )
     fail(400, "Hourly pay is required.");
-  const hourly_pay = Number(input.hourly_pay);
-  if (
-    !Number.isFinite(hourly_pay) ||
-    hourly_pay < 0 ||
-    hourly_pay > 10000 ||
-    Math.abs(hourly_pay * 100 - Math.round(hourly_pay * 100)) > 1e-6
-  )
-    fail(400, "Invalid hourly pay.");
+  // Check the original decimal text so tiny fractions cannot round to whole cents.
+  const payText = String(input.hourly_pay).trim();
+  const hourly_pay = Number(payText);
+  const decimalAmount = /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/;
+  if (!decimalAmount.test(payText) || hourly_pay > 10000)
+    fail(400, "Enter a decimal amount from 0 to 10000 with at most two decimal places.");
   return {
     full_name,
     job_title,

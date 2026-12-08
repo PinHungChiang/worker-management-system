@@ -128,6 +128,26 @@ test("rejects negative pay", async () =>
     (await req("/workers", "hr", "POST", { ...row, hourly_pay: -1 })).status,
     400,
   ));
+test("invalid pay on create and edit leaves the last save untouched", async () => {
+  assert.equal((await req("/workers", "hr", "POST", row)).status, 201);
+  const previous = saved;
+  const invalid = ["", null, true, -1, "10000.01", "19.999", "0.000000001", "0x20", "1e2"];
+  const routes = [["POST", "/workers"], ["PUT", "/workers/" + id]];
+  for (const pay of invalid) {
+    for (const [method, path] of routes) {
+      const result = await req(path, "hr", method, { ...row, hourly_pay: pay });
+      assert.equal(result.status, 400, method + " pay " + String(pay));
+      assert.strictEqual(saved, previous);
+    }
+  }
+});
+test("accepts zero, cents and the maximum hourly pay", async () => {
+  for (const pay of [0, ".50", 19.99, " 25.50 ", "10000.00"]) {
+    const result = await req("/workers", "hr", "POST", { ...row, hourly_pay: pay });
+    assert.equal(result.status, 201);
+    assert.equal(saved.hourly_pay, Number(pay));
+  }
+});
 test("rejects missing name", async () =>
   assert.equal(
     (await req("/workers", "hr", "POST", { ...row, full_name: "" })).status,
